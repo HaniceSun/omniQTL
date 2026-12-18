@@ -36,10 +36,10 @@ class ArrayQC:
         self.log(self.bfile)
         cmd = f'plink --bfile {self.bfile} --missing --out {self.bfile}'
         print(cmd)
-        subprocess.run(cmd, shell=True)
+        subprocess.run(cmd, shell=True, check=True)
         cmd = f'plink --bfile {self.bfile} --mind {params["mind"]} --geno {params["geno"]} --make-bed --out {self.output_prefix}'
         print(cmd)
-        subprocess.run(cmd, shell=True)
+        subprocess.run(cmd, shell=True, check=True)
         self.log()
 
     def check_sex(self) -> None:
@@ -50,12 +50,12 @@ class ArrayQC:
         """
         cmd = f'plink --bfile {self.output_prefix} --check-sex --out {self.output_prefix}'
         print(cmd)
-        subprocess.run(cmd, shell=True)
+        subprocess.run(cmd, shell=True, check=True)
         sexcheck_failed_file = f'{self.output_prefix}.sexcheck.failed'
         cmd = f'''awk '$5 == "PROBLEM"' {self.output_prefix}.sexcheck > {sexcheck_failed_file}'''
-        subprocess.run(cmd, shell=True)
+        subprocess.run(cmd, shell=True, check=True)
         cmd = f'plink --bfile {self.output_prefix} --remove {sexcheck_failed_file} --make-bed --out {self.output_prefix}'
-        subprocess.run(cmd, shell=True)
+        subprocess.run(cmd, shell=True, check=True)
         self.log()
 
     def check_heterozygosity(self, params: dict[str, Any] = {'prune': [50, 5, 0.2], 'het': 3}) -> None:
@@ -74,9 +74,9 @@ class ArrayQC:
         """
         p1, p2, p3 = params['prune']
         cmd = f'plink --bfile {self.output_prefix} --indep-pairwise {p1} {p2} {p3} --out {self.output_prefix}'
-        subprocess.run(cmd, shell=True)
+        subprocess.run(cmd, shell=True, check=True)
         cmd = f'plink --bfile {self.output_prefix} --extract {self.output_prefix}.prune.in --het --out {self.output_prefix}'
-        subprocess.run(cmd, shell=True)
+        subprocess.run(cmd, shell=True, check=True)
         self.log()
 
         df = pd.read_csv(f'{self.output_prefix}.het', sep=r"\s+")
@@ -87,7 +87,7 @@ class ArrayQC:
         outliers = df[(df["F"] > mean_F + p * std_F) | (df["F"] < mean_F - p * std_F)]
         outliers[["FID", "IID"]].to_csv(het_failed_file, sep="\t", index=False, header=False)
         cmd = f'plink --bfile {self.output_prefix} --remove {het_failed_file} --make-bed --out {self.output_prefix}'
-        subprocess.run(cmd, shell=True)
+        subprocess.run(cmd, shell=True, check=True)
         self.log()
 
     def check_relatedness(self, params: dict[str, Any] = {'prune': [50, 5, 0.2], 'rel': 0.185}) -> None:
@@ -105,9 +105,9 @@ class ArrayQC:
         """
         p1, p2, p3 = params['prune']
         cmd = f'plink --bfile {self.output_prefix} --indep-pairwise {p1} {p2} {p3} --out {self.output_prefix}'
-        subprocess.run(cmd, shell=True)
+        subprocess.run(cmd, shell=True, check=True)
         cmd = f'plink --bfile {self.output_prefix} --extract {self.output_prefix}.prune.in --genome --out {self.output_prefix}'
-        subprocess.run(cmd, shell=True)
+        subprocess.run(cmd, shell=True, check=True)
         # Use pruned variants only to decide which samples to keep (writes .rel.id) ...
         cmd = f'plink --bfile {self.output_prefix} --extract {self.output_prefix}.prune.in --rel-cutoff {params["rel"]} --out {self.output_prefix}'
         subprocess.run(cmd, shell=True, check=True)
@@ -124,7 +124,7 @@ class ArrayQC:
                 threshold passed to ``plink --hwe``).
         """
         cmd = f'plink --bfile {self.output_prefix} --hwe {params["hwe"]} --make-bed --out {self.output_prefix}'
-        subprocess.run(cmd, shell=True)
+        subprocess.run(cmd, shell=True, check=True)
         self.log()
 
     def log(self, bfile: str | None = None) -> None:
