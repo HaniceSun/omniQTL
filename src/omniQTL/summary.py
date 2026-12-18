@@ -837,6 +837,9 @@ class Summary:
             counts['qtl_type'] = f.split('_')[0]
             L.append(counts)
         df = pd.concat(L, axis=0)
+        for gi, g in df.groupby('qtl_type'):
+            sum_count = (g['n_independent_signals'] * g['count']).sum()
+            print(f'{gi}: {sum_count} independent signals')
         df.to_csv(out_file, index=False, sep='\t')
 
     def plot_number_independent_signals(

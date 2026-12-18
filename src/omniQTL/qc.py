@@ -108,7 +108,11 @@ class ArrayQC:
         subprocess.run(cmd, shell=True)
         cmd = f'plink --bfile {self.output_prefix} --extract {self.output_prefix}.prune.in --genome --out {self.output_prefix}'
         subprocess.run(cmd, shell=True)
-        cmd = f'plink --bfile {self.output_prefix} --extract {self.output_prefix}.prune.in --rel-cutoff {params["rel"]} --make-bed --out {self.output_prefix}'
+        # Use pruned variants only to decide which samples to keep (writes .rel.id) ...
+        cmd = f'plink --bfile {self.output_prefix} --extract {self.output_prefix}.prune.in --rel-cutoff {params["rel"]} --out {self.output_prefix}'
+        subprocess.run(cmd, shell=True, check=True)
+        # ... then apply that sample list to the full, unpruned variant set.
+        cmd = f'plink --bfile {self.output_prefix} --keep {self.output_prefix}.rel.id --make-bed --out {self.output_prefix}'
         subprocess.run(cmd, shell=True)
         self.log()
 
