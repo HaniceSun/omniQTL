@@ -113,7 +113,7 @@ class ArrayQC:
         subprocess.run(cmd, shell=True, check=True)
         # ... then apply that sample list to the full, unpruned variant set.
         cmd = f'plink --bfile {self.output_prefix} --keep {self.output_prefix}.rel.id --make-bed --out {self.output_prefix}'
-        subprocess.run(cmd, shell=True)
+        subprocess.run(cmd, shell=True, check=True)
         self.log()
 
     def check_hwe(self, params: dict[str, Any] = {'hwe': 1e-6}) -> None:
